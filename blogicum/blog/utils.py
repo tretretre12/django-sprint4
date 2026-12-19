@@ -1,7 +1,9 @@
-from django.db.models import Q
-from blog.models import Post
 from datetime import datetime, timezone
+
+from django.db.models import Q
 from django.db.models.aggregates import Count
+
+from blog.models import Post
 
 
 def get_published_posts(user, index_page=False):

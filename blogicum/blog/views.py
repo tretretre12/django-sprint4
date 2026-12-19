@@ -1,15 +1,16 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse_lazy
-from blog.models import Category, Post, Comment
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from .forms import EditProfileForm, CommentForm, PostForm
-from .utils import get_published_posts, get_published_posts_with_comments
-from .mixins import OnlyAuthorMixin, CommentEditMixin
 from django.views.generic import (
     CreateView, DeleteView, DetailView, ListView, UpdateView
 )
+
+from blog.models import Category, Post, Comment
+from .forms import EditProfileForm, CommentForm, PostForm
+from .utils import get_published_posts, get_published_posts_with_comments
+from .mixins import OnlyAuthorMixin, CommentEditMixin
 
 
 User = get_user_model()
@@ -51,6 +52,7 @@ class CategoryPostsView(ListView):
 class PostDetailView(DetailView):
     template_name = 'blog/detail.html'
     model = Post
+    pk_url_kwarg = 'post_id'
 
     def get_queryset(self):
         return get_published_posts_with_comments(self.request.user)
@@ -84,9 +86,10 @@ class PostEditView(OnlyAuthorMixin, UpdateView):
     template_name = 'blog/create.html'
     model = Post
     form_class = PostForm
+    pk_url_kwarg = 'post_id'
 
     def handle_no_permission(self):
-        return redirect('blog:post_detail', pk=self.kwargs['pk'])
+        return redirect('blog:post_detail', post_id=self.kwargs['post_id'])
 
     def get_queryset(self):
         return get_published_posts(self.request.user)
@@ -96,6 +99,7 @@ class PostDeleteView(OnlyAuthorMixin, DeleteView):
     template_name = 'blog/create.html'
     model = Post
     success_url = reverse_lazy('blog:index')
+    pk_url_kwarg = 'post_id'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -138,16 +142,15 @@ def edit_profile(request):
 
 
 @login_required
-def add_comment(request, id):
-    pk = id
-    post = get_object_or_404(get_published_posts(request.user), pk=pk)
+def add_comment(request, post_id):
+    post = get_object_or_404(get_published_posts(request.user), id=post_id)
     form = CommentForm(request.POST or None)
     if form.is_valid():
         comment = form.save(commit=False)
         comment.author = request.user
         comment.post = post
         comment.save()
-    return redirect('blog:post_detail', pk=pk)
+    return redirect('blog:post_detail', post_id=post_id)
 
 
 class CommentEditView(OnlyAuthorMixin, CommentEditMixin, UpdateView):
