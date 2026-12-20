@@ -104,7 +104,7 @@ class Post(PublishedModel):
         ordering = ('-pub_date',)
 
     def __str__(self):
-        return str(self.id) + ": " + self.title
+        return str(self.id) + ': ' + self.title
 
     def get_absolute_url(self):
         return reverse('blog:post_detail', kwargs={'post_id': self.id})
@@ -129,4 +129,4 @@ class Comment(PublishedModel):
         verbose_name_plural = 'Комментарии'
 
     def __str__(self):
-        return str(self.id) + ": " + self.text
+        return str(self.id) + ': ' + self.text
